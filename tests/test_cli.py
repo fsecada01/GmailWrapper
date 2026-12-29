@@ -66,6 +66,10 @@ def test_label_and_query_paginate_to_json(monkeypatch):
     assert records[0]["subject"] == "S"
     assert records[0]["from"] == ""
     assert records[0]["thread_id"] == "t-a"
+    assert "snippet" not in records[0]
+    gets = [p for e, p in client.calls if e.startswith("messages/")]
+    assert len(gets) == 2
+    assert all(p["format"] == "metadata" for p in gets)
     lists = [p for e, p in client.calls if e == "messages"]
     assert lists[0] == {"q": "x", "labelIds": ["Label_1"], "maxResults": 2}
     assert lists[1]["pageToken"] == "p2"

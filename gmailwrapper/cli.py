@@ -17,6 +17,11 @@ from .exceptions import GmailWrapperError
 PAGE_SIZE = 500  # Gmail's maximum for messages.list
 CONCURRENCY = 10
 HEADERS = ("date", "from", "to", "subject")
+# "metadata" returns headers only: no body or attachment is downloaded.
+GET_PARAMS = {
+    "format": "metadata",
+    "metadataHeaders": [name.title() for name in HEADERS],
+}
 
 app = typer.Typer(add_completion=False)
 
@@ -60,7 +65,11 @@ async def _message_ids(
 
 
 def _record(message: dict[str, Any]) -> dict[str, Any]:
-    """Flatten one Gmail message into the output shape (no body)."""
+    """Flatten one Gmail message into the output shape.
+
+    No body and no snippet: a snippet is the opening body text and can carry
+    one-time codes or reset links.
+    """
     found = {
         header["name"].lower(): header["value"]
         for header in message.get("payload", {}).get("headers", [])
@@ -69,7 +78,6 @@ def _record(message: dict[str, Any]) -> dict[str, Any]:
         "id": message.get("id"),
         "thread_id": message.get("threadId"),
         **{name: found.get(name, "") for name in HEADERS},
-        "snippet": message.get("snippet", ""),
         "label_ids": message.get("labelIds", []),
     }
 
@@ -98,7 +106,8 @@ async def scan(
 
     async def fetch(message_id: str) -> dict[str, Any]:
         async with gate:
-            return _record(await caller.messages.get_by_id(message_id))
+            endpoint = f"{caller.config.MESSAGES_ENDPOINT}/{message_id}"
+            return _record(await caller.client.get(endpoint, params=GET_PARAMS))
 
     return list(await asyncio.gather(*(fetch(i) for i in ids)))
 

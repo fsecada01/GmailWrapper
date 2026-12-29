@@ -308,7 +308,8 @@ your-project/
 ## 🔎 Mailbox scan CLI
 
 Read-only: search by query and/or label and get JSON (id, thread id, date,
-from, to, subject, snippet, label ids; no bodies). Needs the `cli` extra and
+from, to, subject, label ids). Only headers are fetched: no bodies or
+snippets. Needs the `cli` extra and
 the same credentials/token files as the library.
 
 ```bash
