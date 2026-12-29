@@ -305,6 +305,17 @@ your-project/
 └── requirements.txt
 ```
 
+## 🔎 Mailbox scan CLI
+
+Read-only: search by query and/or label and get JSON (id, thread id, date,
+from, to, subject, snippet, label ids; no bodies). Needs the `cli` extra and
+the same credentials/token files as the library.
+
+```bash
+uv add "gmailwrapper[cli]"
+gmail-scan --query "newer_than:7d" --label Jobs --limit 100 --out scan.json
+```
+
 ## 🚨 Error Handling
 
 GmailWrapper provides comprehensive error handling:
